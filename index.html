@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منو</title>
+<style>
+@font-face{font-family:Vazirmatn;src:url(vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--c:#a63d2f;--bg:#faf7f2;--card:#fff;--ink:#231f1c;--mute:#776d65}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.8}
+header{background:var(--c);color:#fff;text-align:center;padding:36px 16px 28px}
+header h1{font-size:28px;font-weight:800}
+header p{opacity:.9}
+nav{position:sticky;top:0;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:12px 16px;border-bottom:1px solid #0001;z-index:2}
+nav a{white-space:nowrap;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid #0002;border-radius:99px;padding:4px 16px;font-size:14px}
+main,footer{max-width:640px;margin:auto;padding:0 16px}
+section{scroll-margin-top:66px;padding-top:24px}
+h2{color:var(--c);font-size:20px;margin-bottom:12px}
+.item{display:flex;gap:12px;background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px #0000000f}
+.item img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.info{flex:1;min-width:0}
+h3{font-size:16px}
+.desc{color:var(--mute);font-size:13px}
+.price{color:var(--c);font-weight:700;margin-top:4px}
+.off{opacity:.5}
+footer{text-align:center;color:var(--mute);font-size:14px;padding-top:24px;padding-bottom:40px}
+footer a{color:var(--c)}
+</style>
+</head>
+<body>
+<header><h1 id="name"></h1><p id="tagline"></p></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<footer id="footer"></footer>
+<script src="menu.js"></script>
+<script>
+// menu.js را دوباره و بدون کش می‌خوانیم تا قیمت‌ها زود به‌روز شوند
+(function(){
+  function el(tag, text, cls){var e=document.createElement(tag); if(text!=null)e.textContent=text; if(cls)e.className=cls; return e}
+  function render(){
+    var m=window.MENU; if(!m) return;
+    document.documentElement.style.setProperty('--c', m.color||'#a63d2f');
+    document.title='منوی '+m.name;
+    document.getElementById('name').textContent=m.name;
+    document.getElementById('tagline').textContent=m.tagline||'';
+    var nav=document.getElementById('nav'), main=document.getElementById('main'), f=document.getElementById('footer');
+    nav.textContent=main.textContent=f.textContent='';
+    m.categories.forEach(function(c,i){
+      if(!c.items.length) return;
+      var a=el('a',c.name); a.href='#c'+i; nav.appendChild(a);
+      var s=el('section'); s.id='c'+i; s.appendChild(el('h2',c.name));
+      c.items.forEach(function(it){
+        var d=el('div',null,'item'+(it.available?'':' off'));
+        if(it.image){var img=el('img'); img.src=it.image; img.alt=it.name; img.loading='lazy'; d.appendChild(img)}
+        var info=el('div',null,'info');
+        info.appendChild(el('h3',it.name));
+        if(it.desc) info.appendChild(el('p',it.desc,'desc'));
+        var price=it.price? Number(it.price).toLocaleString('fa-IR')+' '+(m.currency||'') : '';
+        info.appendChild(el('div', it.available? price : 'تمام شد', 'price'));
+        d.appendChild(info); s.appendChild(d);
+      });
+      main.appendChild(s);
+    });
+    if(m.address) f.appendChild(el('p',m.address));
+    if(m.phone){var p=el('p'); var t=el('a','تماس: '+m.phone); t.href='tel:'+m.phone; p.appendChild(t); f.appendChild(p)}
+    if(m.instagram){var q=el('p'); var g=el('a','اینستاگرام'); g.href='https://instagram.com/'+encodeURIComponent(m.instagram.replace('@','')); q.appendChild(g); f.appendChild(q)}
+  }
+  if(location.search==='?preview'){
+    try{window.MENU=JSON.parse(localStorage.getItem('menu:'+location.pathname.replace(/[^\/]*$/,'')+'preview'))||window.MENU}catch(e){}
+    render(); return;
+  }
+  render();
+  if(location.protocol.indexOf('http')===0){
+    var s=document.createElement('script'); s.src='menu.js?t='+Date.now(); s.onload=render; document.body.appendChild(s);
+  }
+})();
+</script>
+</body>
+</html>
