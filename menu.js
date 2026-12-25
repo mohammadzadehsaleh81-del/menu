@@ -46,7 +46,7 @@ window.MENU = {
      "desc": "همراه برنج و سیب‌زمینی سرخ‌شده",
      "price": 230000,
      "image": "",
-     "available": false
+     "available": true
     }
    ]
   },
