@@ -26,11 +26,32 @@ h3{font-size:16px}
 .price{color:var(--c);font-weight:700;margin-top:4px}
 .off{opacity:.5}
 footer{text-align:center;color:var(--mute);font-size:14px;padding-top:24px;padding-bottom:40px}
-footer a{color:var(--c)}
+footer a{color:var(--c);margin:0 6px}
+body{font-size:var(--fs,16px)}
+.item,nav a,#search{border-radius:var(--r,14px)}
+.item{background:var(--card)}
+header{position:relative;overflow:hidden;background:var(--hbg,var(--c));color:var(--htext,#fff)}
+header>*{position:relative}
+header .banner{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+header .shade{position:absolute;inset:0;background:#000}
+header.h-s{padding:16px}header.h-l{padding:90px 16px 70px}
+header.a-r{text-align:right}
+header .logo{width:96px;height:96px;object-fit:contain;display:inline-block;margin-bottom:8px}
+header .logo.round{border-radius:50%;background:#fff;object-fit:cover}
+#notice{background:var(--c);color:#fff;text-align:center;padding:6px 16px;font-size:14px}
+#search{display:block;width:calc(100% - 32px);max-width:608px;margin:14px auto 0;padding:8px 14px;border:1px solid #8884;background:var(--card);color:var(--ink);font:inherit}
+nav a{background:var(--card);color:var(--ink)}
+.tag{display:inline-block;font-size:11px;background:var(--c);color:#fff;border-radius:99px;padding:0 8px;margin-inline-start:6px;vertical-align:middle}
+del{color:var(--mute);font-weight:400;font-size:13px;margin-inline-end:8px}
+.grid .list{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.grid .item{flex-direction:column;margin:0}
+.grid .item img{width:100%;height:auto;aspect-ratio:1}
 </style>
 </head>
 <body>
-<header><h1 id="name"></h1><p id="tagline"></p></header>
+<div id="notice" hidden></div>
+<header id="header"></header>
+<input id="search" type="search" placeholder="جستجوی غذا…" hidden>
 <nav id="nav"></nav>
 <main id="main"></main>
 <footer id="footer"></footer>
@@ -39,37 +60,78 @@ footer a{color:var(--c)}
 // menu.js را دوباره و بدون کش می‌خوانیم تا قیمت‌ها زود به‌روز شوند
 (function(){
   function el(tag, text, cls){var e=document.createElement(tag); if(text!=null)e.textContent=text; if(cls)e.className=cls; return e}
+  function img(src,cls,alt){var e=el('img',null,cls); e.src=src; e.alt=alt||''; return e}
+  function money(n){return Number(n).toLocaleString('fa-IR')+' '+(window.MENU.currency||'')}
   function render(){
     var m=window.MENU; if(!m) return;
-    document.documentElement.style.setProperty('--c', m.color||'#a63d2f');
+    var t=m.theme||{}, root=document.documentElement.style;
+    var vars={'--c':m.color||'#a63d2f','--bg':t.bg,'--card':t.card,'--ink':t.ink,'--mute':t.mute,'--hbg':t.headerBg,'--htext':t.headerText,'--r':t.radius!=null?t.radius+'px':'','--fs':t.fontSize?t.fontSize+'px':''};
+    for(var k in vars){ if(vars[k]) root.setProperty(k,vars[k]); else root.removeProperty(k) }
     document.title='منوی '+m.name;
-    document.getElementById('name').textContent=m.name;
-    document.getElementById('tagline').textContent=m.tagline||'';
+    document.body.classList.toggle('grid',t.layout==='grid');
+
+    var h=document.getElementById('header'); h.textContent='';
+    h.className=(t.headerSize==='s'?'h-s ':t.headerSize==='l'?'h-l ':'')+(t.align==='right'?'a-r':'');
+    if(m.banner){
+      h.appendChild(img(m.banner,'banner'));
+      var sh=el('div',null,'shade'); sh.style.opacity=(t.shade!=null?t.shade:40)/100; h.appendChild(sh);
+    }
+    if(m.logo) h.appendChild(img(m.logo,'logo'+(t.roundLogo?' round':''),m.name));
+    if(!t.hideName) h.appendChild(el('h1',m.name));
+    if(m.tagline) h.appendChild(el('p',m.tagline));
+
+    var n=document.getElementById('notice'); n.textContent=m.notice||''; n.hidden=!m.notice;
+    document.getElementById('search').hidden=!t.search;
+
     var nav=document.getElementById('nav'), main=document.getElementById('main'), f=document.getElementById('footer');
     nav.textContent=main.textContent=f.textContent='';
+    var q=t.search? norm(document.getElementById('search').value) : '';
     m.categories.forEach(function(c,i){
-      if(!c.items.length) return;
-      var a=el('a',c.name); a.href='#c'+i; nav.appendChild(a);
-      var s=el('section'); s.id='c'+i; s.appendChild(el('h2',c.name));
-      c.items.forEach(function(it){
+      if(c.hidden) return;
+      var items=c.items.filter(function(it){return !it.hidden && (!q || norm(it.name+' '+(it.desc||'')).indexOf(q)>=0)});
+      if(!items.length) return;
+      var title=(c.icon? c.icon+' ':'')+c.name;
+      var a=el('a',title); a.href='#c'+i; nav.appendChild(a);
+      var s=el('section'); s.id='c'+i; s.appendChild(el('h2',title));
+      var list=el('div',null,'list'); s.appendChild(list);
+      items.forEach(function(it){
         var d=el('div',null,'item'+(it.available?'':' off'));
-        if(it.image){var img=el('img'); img.src=it.image; img.alt=it.name; img.loading='lazy'; d.appendChild(img)}
-        var info=el('div',null,'info');
-        info.appendChild(el('h3',it.name));
+        if(it.image){var pic=img(it.image,'',it.name); pic.loading='lazy'; d.appendChild(pic)}
+        var info=el('div',null,'info'), h3=el('h3',it.name);
+        if(it.tag) h3.appendChild(el('span',it.tag,'tag'));
+        info.appendChild(h3);
         if(it.desc) info.appendChild(el('p',it.desc,'desc'));
-        var price=it.price? Number(it.price).toLocaleString('fa-IR')+' '+(m.currency||'') : '';
-        info.appendChild(el('div', it.available? price : 'تمام شد', 'price'));
-        d.appendChild(info); s.appendChild(d);
+        var price=el('div',null,'price');
+        if(!it.available) price.textContent='تمام شد';
+        else{
+          if(it.oldPrice>it.price) price.appendChild(el('del',money(it.oldPrice)));
+          if(it.price) price.appendChild(document.createTextNode(money(it.price)));
+        }
+        info.appendChild(price); d.appendChild(info); list.appendChild(d);
       });
       main.appendChild(s);
     });
-    if(m.address) f.appendChild(el('p',m.address));
-    if(m.phone){var p=el('p'); var t=el('a','تماس: '+m.phone); t.href='tel:'+m.phone; p.appendChild(t); f.appendChild(p)}
-    if(m.instagram){var q=el('p'); var g=el('a','اینستاگرام'); g.href='https://instagram.com/'+encodeURIComponent(m.instagram.replace('@','')); q.appendChild(g); f.appendChild(q)}
+
+    function line(text){f.appendChild(el('p',text))}
+    function link(p,text,href){var a=el('a',text); a.href=href; p.appendChild(a)}
+    if(m.hours) line('ساعت کاری: '+m.hours);
+    if(m.address) line(m.address);
+    if(m.phone){var p=el('p'); link(p,'تماس: '+m.phone,'tel:'+m.phone); f.appendChild(p)}
+    var soc=el('p'), clean=function(v){return encodeURIComponent(v.trim().replace('@',''))};
+    if(m.instagram) link(soc,'اینستاگرام','https://instagram.com/'+clean(m.instagram));
+    if(m.telegram) link(soc,'تلگرام','https://t.me/'+clean(m.telegram));
+    if(m.whatsapp) link(soc,'واتساپ','https://wa.me/'+m.whatsapp.replace(/\D/g,'').replace(/^0/,'98'));
+    f.appendChild(soc);
+    if(m.footerText) line(m.footerText);
   }
+  function norm(s){return s.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\u200c/g,' ').trim().toLowerCase()}
+  document.getElementById('search').oninput=render;
   if(location.search==='?preview'){
-    try{window.MENU=JSON.parse(localStorage.getItem('menu:'+location.pathname.replace(/[^\/]*$/,'')+'preview'))||window.MENU}catch(e){}
-    render(); return;
+    addEventListener('message',function(ev){
+      if(ev.source!==parent || ev.origin!==location.origin) return;
+      window.MENU=ev.data; render();
+    });
+    render(); parent.postMessage('preview-ready',location.origin); return;
   }
   render();
   if(location.protocol.indexOf('http')===0){

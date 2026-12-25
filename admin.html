@@ -27,45 +27,51 @@ button.main{background:#1e7a46;color:#fff;font-weight:700}
 #status{font-size:13px;margin-bottom:4px}
 #qr img{width:220px;height:220px;margin-top:10px}
 p.help{font-size:13px;color:#666}
+select{width:100%;font:inherit;padding:8px;border:1px solid #ccc;border-radius:8px;background:#fff}
+#tabs{position:sticky;top:0;background:#f2f0ed;display:flex;gap:6px;overflow-x:auto;padding:10px 0;z-index:4}
+#tabs button{white-space:nowrap}#tabs button.on{background:#222;color:#fff}
+.tab{display:none}.tab.on{display:block}
+.thumb{max-width:100%;max-height:110px;border-radius:8px;display:block;margin-top:6px}
+#pv{display:none;position:fixed;inset:0 0 100px 0;background:#fff;z-index:4}
+#pv iframe{width:100%;height:100%;border:0}
+body.show #pv{display:block}
+@media(min-width:1060px){main{margin-right:calc(50% - 530px);margin-left:0}
+#pv{display:block;inset:16px auto 120px calc(50% - 530px);width:390px;border:8px solid #222;border-radius:30px;overflow:hidden}
+#preview{display:none}}
 </style>
 </head>
 <body>
 <main>
-<h1>پنل ویرایش منو</h1>
+<h1>پنل مدیریت منو</h1>
+<div id="tabs"><button data-t="food" class="on">غذاها</button><button data-t="head">هدر</button><button data-t="look">ظاهر</button><button data-t="about">اطلاعات</button><button data-t="tools">ابزارها</button><button data-t="net">اتصال</button></div>
 
-<details id="conn">
+<div class="tab on" id="t-food"><div id="cats"></div><div class="row"><button id="addCat">+ دسته‌ی جدید</button></div></div>
+<div class="tab" id="t-head"><div class="box" id="head"></div></div>
+<div class="tab" id="t-look"><div class="box" id="look"></div></div>
+<div class="tab" id="t-about"><div class="box" id="info"></div></div>
+<div class="tab" id="t-tools">
+<div class="box"><b>تغییر گروهی قیمت‌ها</b>
+  <label>درصد (مثلاً 10 برای گرانی، -10 برای تخفیف)</label><input id="pct" dir="ltr" inputmode="text">
+  <div class="row"><button id="bulk">اعمال روی همه‌ی قیمت‌ها</button></div></div>
+<div class="box"><b>کد QR برای میزها</b>
+  <label>آدرس منو</label><input id="url" dir="ltr">
+  <div class="row"><button id="makeQr">ساختن QR</button></div>
+  <div id="qr" style="text-align:center"></div></div>
+<div class="box"><b>پشتیبان‌گیری</b>
+  <div class="row"><button id="download">دانلود فایل menu.js</button>
+  <label class="btn" style="margin:0">باز کردن فایل پشتیبان<input id="import" type="file" accept=".js" hidden></label>
+  <button id="discard" class="del">لغو تغییرات منتشرنشده</button></div></div>
+</div>
+<div class="tab" id="t-net"><details id="conn" open>
   <summary>۱. اتصال به گیت‌هاب (فقط بار اول)</summary>
   <label>نام کاربری گیت‌هاب</label><input id="owner" dir="ltr">
   <label>نام مخزن (Repository)</label><input id="repo" dir="ltr">
   <label>توکن (Token)</label><input id="token" type="password" dir="ltr" autocomplete="off">
   <p class="help">توکن مثل رمز عبور است؛ به کسی ندهید. فقط روی همین مرورگر ذخیره می‌شود.</p>
   <div class="row"><button id="connect">ذخیره و بررسی اتصال</button><button id="forget" class="del">پاک کردن توکن</button></div>
-</details>
-
-<details>
-  <summary>۲. مشخصات رستوران</summary>
-  <div id="info"></div>
-</details>
-
-<div id="cats"></div>
-<div class="row"><button id="addCat">+ دسته‌ی جدید</button></div>
-
-<details style="margin-top:12px">
-  <summary>کد QR برای میزها</summary>
-  <label>آدرس منو</label><input id="url" dir="ltr">
-  <div class="row"><button id="makeQr">ساختن QR</button></div>
-  <div id="qr" style="text-align:center"></div>
-</details>
-
-<details>
-  <summary>پشتیبان‌گیری</summary>
-  <div class="row">
-    <button id="download">دانلود فایل menu.js</button>
-    <label class="btn" style="margin:0">باز کردن فایل پشتیبان<input id="import" type="file" accept=".js" hidden></label>
-    <button id="discard" class="del">لغو تغییرات منتشرنشده</button>
-  </div>
-</details>
+</details></div>
 </main>
+<div id="pv"><iframe id="frame" title="پیش‌نمایش" src="index.html?preview"></iframe></div>
 
 <div id="bar"><div id="status"></div><button class="main" id="publish">انتشار تغییرات</button> <button id="preview">پیش‌نمایش</button></div>
 
@@ -80,8 +86,10 @@ var KEY='menu:'+PATH, DRAFT=KEY+'draft', CONN=KEY+'conn';
 var data=window.MENU, baseSha=null, dirty=false, busy=false;
 
 function status(t){$('status').textContent=t}
+function sendPreview(){var f=$('frame');if(f.contentWindow&&location.origin!=='null')f.contentWindow.postMessage(data,location.origin)}
+addEventListener('message',function(e){if(e.source===$('frame').contentWindow&&e.data==='preview-ready')sendPreview()});
 function changed(){
-  dirty=true;
+  dirty=true;sendPreview();
   status(save(DRAFT,{data:data,sha:baseSha})?'تغییرات هنوز منتشر نشده':'حافظه‌ی مرورگر پر است؛ همین حالا منتشر کنید یا فایل را دانلود کنید');
 }
 function el(tag,props,kids){var e=document.createElement(tag);for(var k in props||{})e[k]=props[k];(kids||[]).forEach(function(c){e.appendChild(c)});return e}
@@ -111,19 +119,82 @@ function shrink(file,done){
   img.src=u;
 }
 
+function select(label,obj,key,options){
+  var s=el('select',{},options.map(function(o){return el('option',{value:o[0],textContent:o[1]})}));
+  s.value=obj[key]!=null?obj[key]:options[0][0];
+  s.onchange=function(){obj[key]=s.value;changed()};
+  return el('div',{},[el('label',{textContent:label}),s]);
+}
+function check(label,obj,key){
+  var c=el('input',{type:'checkbox',checked:!!obj[key]});
+  c.onchange=function(){obj[key]=c.checked;changed()};
+  return el('label',{},[c,document.createTextNode(' '+label)]);
+}
+function color(label,obj,key,def){
+  var c=el('input',{type:'color',value:obj[key]||def});
+  c.oninput=function(){obj[key]=c.value;changed()};
+  return el('div',{},[el('label',{textContent:label}),c]);
+}
+function range(label,obj,key,min,max,def){
+  var r=el('input',{type:'range',min:min,max:max,value:obj[key]!=null?obj[key]:def});
+  r.oninput=function(){obj[key]=Number(r.value);changed()};
+  return el('div',{},[el('label',{textContent:label}),r]);
+}
+function picture(label,key,maxW,type){
+  var file=el('input',{type:'file',accept:'image/*',hidden:true});
+  file.onchange=function(){if(!file.files[0])return;
+    var img=new Image(),u=URL.createObjectURL(file.files[0]);
+    img.onload=function(){
+      var s=Math.min(1,maxW/img.width,maxW/img.height),c=el('canvas',{width:Math.round(img.width*s),height:Math.round(img.height*s)});
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+      data[key]=c.toDataURL(type,0.75);changed();render();
+    };
+    img.onerror=function(){alert('این عکس باز نشد.')};img.src=u;
+  };
+  var row=el('div',{className:'row'},[el('label',{className:'btn',textContent:(data[key]?'تغییر ':'افزودن ')+label},[file])]);
+  if(data[key])row.appendChild(btn('حذف '+label,function(){data[key]='';changed();render()},'del'));
+  return el('div',{},[data[key]?el('img',{src:data[key],className:'thumb'}):el('span'),row]);
+}
+var THEMES={
+  'کلاسیک':['#a63d2f','#faf7f2','#ffffff','#231f1c','#776d65'],
+  'تیره و طلایی':['#c9a24b','#141414','#202020','#f3efe6','#a8a196'],
+  'سبز باغ':['#2f6b4f','#f3f7f2','#ffffff','#1d2b23','#65756b'],
+  'آبی دریا':['#1f5f8b','#f1f6fa','#ffffff','#17242e','#64747f'],
+  'کافه':['#6f4a32','#f4ece3','#fffaf4','#2e2119','#86736a']
+};
 var opened={};
 function render(){
-  var info=$('info');info.textContent='';
-  [['نام رستوران','name'],['شعار','tagline'],['تلفن','phone'],['آدرس','address'],['آیدی اینستاگرام','instagram'],['واحد پول','currency']].forEach(function(f){info.appendChild(field(f[0],data,f[1]))});
-  info.appendChild(field('رنگ اصلی',data,'color','color'));
+  var t=data.theme||(data.theme={});
+  var head=$('head');head.textContent='';
+  [field('نام رستوران',data,'name'),field('شعار زیر نام',data,'tagline'),field('نوار اطلاعیه (مثلاً: ارسال رایگان)',data,'notice'),
+   picture('لوگو','logo',300,'image/png'),check('لوگوی دایره‌ای',t,'roundLogo'),
+   picture('عکس پس‌زمینه‌ی هدر','banner',1200,'image/jpeg'),range('تیرگی روی عکس',t,'shade',0,80,40),
+   color('رنگ پس‌زمینه‌ی هدر (وقتی عکس ندارد)',t,'headerBg',data.color||'#a63d2f'),color('رنگ نوشته‌ی هدر',t,'headerText','#ffffff'),
+   select('ارتفاع هدر',t,'headerSize',[['m','متوسط'],['s','کوتاه'],['l','بلند']]),
+   select('چینش',t,'align',[['center','وسط'],['right','راست']]),
+   check('نام رستوران مخفی شود (اگر در لوگو هست)',t,'hideName')].forEach(function(x){head.appendChild(x)});
 
-  var box=$('cats');box.textContent='';
+  var look=$('look');look.textContent='';
+  look.appendChild(el('label',{textContent:'قالب آماده'}));
+  look.appendChild(el('div',{className:'row'},Object.keys(THEMES).map(function(n){return btn(n,function(){
+    var v=THEMES[n];data.color=v[0];t.bg=v[1];t.card=v[2];t.ink=v[3];t.mute=v[4];t.headerBg='';t.headerText='';changed();render()})})));
+  [color('رنگ اصلی',data,'color','#a63d2f'),color('رنگ زمینه',t,'bg','#faf7f2'),color('رنگ کارت غذا',t,'card','#ffffff'),color('رنگ نوشته',t,'ink','#231f1c'),color('رنگ توضیحات',t,'mute','#776d65'),
+   select('چیدمان غذاها',t,'layout',[['list','لیستی'],['grid','دو ستونه']]),
+   range('گردی گوشه‌ها',t,'radius',0,28,14),range('اندازه‌ی نوشته',t,'fontSize',13,21,16),
+   check('کادر جستجوی غذا',t,'search')].forEach(function(x){look.appendChild(x)});
+
+  var info=$('info');info.textContent='';
+  [['تلفن','phone'],['آدرس','address'],['ساعت کاری','hours'],['آیدی اینستاگرام','instagram'],['آیدی تلگرام','telegram'],['شماره‌ی واتساپ','whatsapp'],['متن پایین صفحه','footerText'],['واحد پول','currency']].forEach(function(f){info.appendChild(field(f[0],data,f[1]))});
+
+  var box=$('cats');box.textContent='';sendPreview();
   data.categories.forEach(function(c,ci){
     var d=el('details',{open:!!opened[ci]});
     d.ontoggle=function(){opened[ci]=d.open};
     var sum=el('summary',{textContent:'دسته: '+c.name+' ('+c.items.length.toLocaleString('fa-IR')+')'});
     d.appendChild(sum);
     d.appendChild(field('نام دسته',c,'name'));
+    d.appendChild(field('ایموجی دسته (اختیاری)',c,'icon'));
+    d.appendChild(check('این دسته مخفی باشد',c,'hidden'));
     d.appendChild(el('div',{className:'row'},[
       btn('▲ بالا',function(){opened={};move(data.categories,ci,-1)}),
       btn('▼ پایین',function(){opened={};move(data.categories,ci,1)}),
@@ -135,6 +206,11 @@ function render(){
       var p=el('input',{inputMode:'numeric',value:it.price||'',dir:'ltr'});
       p.oninput=function(){it.price=Number(digits(p.value))||0;changed()};
       box2.appendChild(el('label',{textContent:'قیمت (فقط عدد)'}));box2.appendChild(p);
+      var old=el('input',{inputMode:'numeric',value:it.oldPrice||'',dir:'ltr'});
+      old.oninput=function(){it.oldPrice=Number(digits(old.value))||0;changed()};
+      box2.appendChild(el('label',{textContent:'قیمت قبل از تخفیف (اختیاری، خط می‌خورد)'}));box2.appendChild(old);
+      box2.appendChild(field('برچسب (مثلاً: جدید، پرفروش، تند)',it,'tag'));
+      box2.appendChild(check('مخفی شود',it,'hidden'));
       var chk=el('input',{type:'checkbox',checked:it.available});
       chk.onchange=function(){it.available=chk.checked;changed()};
       var file=el('input',{type:'file',accept:'image/*',hidden:true});
@@ -148,6 +224,7 @@ function render(){
         el('label',{},[chk,document.createTextNode(' موجود است')]),
         btn('▲',function(){move(c.items,ii,-1)}),
         btn('▼',function(){move(c.items,ii,1)}),
+        btn('کپی',function(){c.items.splice(ii+1,0,JSON.parse(JSON.stringify(it)));changed();render()}),
         btn('حذف',function(){remove(c.items,ii,it.name)},'del')]));
       d.appendChild(box2);
     });
@@ -195,7 +272,7 @@ function sync(){
 
 $('publish').onclick=function(){
   var c=conn();
-  if(!c.owner||!c.repo||!c.token){$('conn').open=true;scrollTo(0,0);alert('اول بخش «اتصال به گیت‌هاب» را پر کنید.');return}
+  if(!c.owner||!c.repo||!c.token){$('tabs').lastElementChild.click();$('conn').open=true;scrollTo(0,0);alert('اول بخش «اتصال به گیت‌هاب» را پر کنید.');return}
   if(busy)return;
   if(!baseSha){sync().catch(function(e){status(explain(e))});alert('اول اتصال بررسی شد؛ منو را نگاه کنید و دوباره «انتشار» را بزنید.');return}
   busy=true;$('publish').disabled=true;status('در حال انتشار…');
@@ -225,9 +302,23 @@ $('import').onchange=function(){
 };
 $('discard').onclick=function(){if(confirm('تغییرات منتشرنشده پاک شود؟')){save(DRAFT,null);location.reload()}};
 $('preview').onclick=function(){
-  if(!save(KEY+'preview',data)){alert('حافظه‌ی مرورگر برای پیش‌نمایش کافی نیست.');return}
-  window.open('index.html?preview');
+  var on=document.body.classList.toggle('show');
+  this.textContent=on?'بازگشت به ویرایش':'پیش‌نمایش';sendPreview();
 };
+$('bulk').onclick=function(){
+  var v=$('pct').value.replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).trim(),p=Number(v);
+  if(!v||!isFinite(p)||p<=-100){alert('یک درصد درست وارد کنید.');return}
+  if(!confirm('همه‌ی قیمت‌ها '+v+' درصد تغییر کنند؟ (گرد به هزار)'))return;
+  data.categories.forEach(function(c){c.items.forEach(function(it){
+    ['price','oldPrice'].forEach(function(k){if(it[k])it[k]=Math.round(it[k]*(1+p/100)/1000)*1000});
+  })});
+  $('pct').value='';changed();render();
+};
+[].forEach.call($('tabs').children,function(b){b.onclick=function(){
+  [].forEach.call($('tabs').children,function(x){x.classList.toggle('on',x===b)});
+  [].forEach.call(document.querySelectorAll('.tab'),function(x){x.classList.toggle('on',x.id==='t-'+b.dataset.t)});
+  document.body.classList.remove('show');$('preview').textContent='پیش‌نمایش';
+}});
 $('makeQr').onclick=function(){
   var u=$('url').value.trim();if(!u)return;
   var q=qrcode(0,'M');q.addData(u);q.make();
@@ -247,7 +338,7 @@ $('makeQr').onclick=function(){
   if(draft){data=draft.data;baseSha=draft.sha;dirty=true;status('تغییرات منتشرنشده دارید')}
   render();
   if(saved.token)sync().catch(function(e){status(explain(e))});
-  else $('conn').open=true;
+  else $('tabs').lastElementChild.click();
 })();
 </script>
 </body>
