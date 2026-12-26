@@ -4,34 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>پنل ویرایش منو</title>
+<title>پنل مدیریت منو</title>
 <style>
 @font-face{font-family:Vazirmatn;src:url(vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 body{font-family:Vazirmatn,Tahoma,sans-serif;background:#f2f0ed;color:#222;line-height:1.8;padding-bottom:120px}
-main{max-width:640px;margin:auto;padding:16px}
-h1{font-size:22px;margin-bottom:12px}
-.box,details{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px}
+main{max-width:640px;margin:auto;padding:12px 16px}
+h1{font-size:20px}
+.box,details.cat{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px}
+details.sub{border:1px solid #ddd;border-radius:10px;padding:10px;margin-top:10px}
 summary{font-weight:700;cursor:pointer}
-label{display:block;font-size:13px;color:#666;margin-top:8px}
-input,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid #ccc;border-radius:8px;background:#fff}
+summary img{width:36px;height:36px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-left:8px}
+summary span{font-weight:400;color:#777;font-size:13px}
+label{display:block;font-size:13px;color:#555;margin-top:8px}
+input,textarea,select{width:100%;font:inherit;padding:7px 10px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#222}
 input[type=checkbox]{width:auto}
-input[type=color]{height:42px;padding:4px}
-button,.btn{font:inherit;font-size:14px;border:0;border-radius:8px;padding:6px 14px;background:#e7e3de;cursor:pointer;display:inline-block;color:#222}
+input[type=color]{height:40px;padding:4px;flex:1}
+input[type=range]{padding:0;border:0}
+button,.btn{font:inherit;font-size:14px;border:0;border-radius:8px;padding:6px 14px;background:#e7e3de;cursor:pointer;display:inline-block;color:#222;margin:0}
 button.main{background:#1e7a46;color:#fff;font-weight:700}
 .del{color:#b00020}
 .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
-.item{border:1px solid #ddd;border-radius:10px;padding:10px;margin-top:10px}
-.item img{width:80px;height:80px;object-fit:cover;border-radius:8px}
-#bar{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -2px 10px #0002;padding:10px;text-align:center;z-index:5}
-#status{font-size:13px;margin-bottom:4px}
-#qr img{width:220px;height:220px;margin-top:10px}
-p.help{font-size:13px;color:#666}
-select{width:100%;font:inherit;padding:8px;border:1px solid #ccc;border-radius:8px;background:#fff}
+.row.nowrap{flex-wrap:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#222;padding:6px 0;cursor:pointer}
+.sw input{appearance:none;width:44px;height:24px;border-radius:99px;background:#bbb;position:relative;flex:none;border:0;padding:0;cursor:pointer;transition:.2s}
+.sw input:after{content:"";position:absolute;width:18px;height:18px;top:3px;right:3px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked{background:#1e7a46}.sw input:checked:after{right:23px}
+.sw.big{font-weight:700;border-bottom:1px solid #eee;margin-bottom:4px}
+.thumb{max-width:100%;max-height:110px;border-radius:8px;display:block}
+.pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pics div{text-align:center}.pics img{width:76px;height:76px;object-fit:cover;border-radius:8px;display:block}
 #tabs{position:sticky;top:0;background:#f2f0ed;display:flex;gap:6px;overflow-x:auto;padding:10px 0;z-index:4}
 #tabs button{white-space:nowrap}#tabs button.on{background:#222;color:#fff}
 .tab{display:none}.tab.on{display:block}
-.thumb{max-width:100%;max-height:110px;border-radius:8px;display:block;margin-top:6px}
+#bar{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -2px 10px #0002;padding:10px;text-align:center;z-index:5}
+#status{font-size:13px;margin-bottom:4px}
+#qr img{width:220px;height:220px;margin-top:10px}
+p.help{font-size:12px;color:#777;margin-top:4px}
 #pv{display:none;position:fixed;inset:0 0 100px 0;background:#fff;z-index:4}
 #pv iframe{width:100%;height:100%;border:0}
 body.show #pv{display:block}
@@ -43,302 +54,536 @@ body.show #pv{display:block}
 <body>
 <main>
 <h1>پنل مدیریت منو</h1>
-<div id="tabs"><button data-t="food" class="on">غذاها</button><button data-t="head">هدر</button><button data-t="look">ظاهر</button><button data-t="about">اطلاعات</button><button data-t="tools">ابزارها</button><button data-t="net">اتصال</button></div>
-
-<div class="tab on" id="t-food"><div id="cats"></div><div class="row"><button id="addCat">+ دسته‌ی جدید</button></div></div>
-<div class="tab" id="t-head"><div class="box" id="head"></div></div>
-<div class="tab" id="t-look"><div class="box" id="look"></div></div>
-<div class="tab" id="t-about"><div class="box" id="info"></div></div>
-<div class="tab" id="t-tools">
-<div class="box"><b>تغییر گروهی قیمت‌ها</b>
-  <label>درصد (مثلاً 10 برای گرانی، -10 برای تخفیف)</label><input id="pct" dir="ltr" inputmode="text">
-  <div class="row"><button id="bulk">اعمال روی همه‌ی قیمت‌ها</button></div></div>
-<div class="box"><b>کد QR برای میزها</b>
-  <label>آدرس منو</label><input id="url" dir="ltr">
-  <div class="row"><button id="makeQr">ساختن QR</button></div>
-  <div id="qr" style="text-align:center"></div></div>
-<div class="box"><b>پشتیبان‌گیری</b>
-  <div class="row"><button id="download">دانلود فایل menu.js</button>
-  <label class="btn" style="margin:0">باز کردن فایل پشتیبان<input id="import" type="file" accept=".js" hidden></label>
-  <button id="discard" class="del">لغو تغییرات منتشرنشده</button></div></div>
-</div>
-<div class="tab" id="t-net"><details id="conn" open>
-  <summary>۱. اتصال به گیت‌هاب (فقط بار اول)</summary>
-  <label>نام کاربری گیت‌هاب</label><input id="owner" dir="ltr">
-  <label>نام مخزن (Repository)</label><input id="repo" dir="ltr">
-  <label>توکن (Token)</label><input id="token" type="password" dir="ltr" autocomplete="off">
-  <p class="help">توکن مثل رمز عبور است؛ به کسی ندهید. فقط روی همین مرورگر ذخیره می‌شود.</p>
-  <div class="row"><button id="connect">ذخیره و بررسی اتصال</button><button id="forget" class="del">پاک کردن توکن</button></div>
-</details></div>
+<div id="tabs"></div>
+<div id="pages"></div>
 </main>
 <div id="pv"><iframe id="frame" title="پیش‌نمایش" src="index.html?preview"></iframe></div>
-
 <div id="bar"><div id="status"></div><button class="main" id="publish">انتشار تغییرات</button> <button id="preview">پیش‌نمایش</button></div>
 
+<script src="common.js?v=2"></script>
 <script src="menu.js"></script>
 <script src="qr.js"></script>
 <script>
-var $=function(id){return document.getElementById(id)};
-function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
-function save(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
-var PATH=location.pathname.replace(/[^\/]*$/,'');
-var KEY='menu:'+PATH, DRAFT=KEY+'draft', CONN=KEY+'conn';
-var data=window.MENU, baseSha=null, dirty=false, busy=false;
+var $ = function(id){ return document.getElementById(id) };
+function load(k){ try{ return JSON.parse(localStorage.getItem(k)) }catch(e){ return null } }
+function save(k,v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true }catch(e){ return false } }
+var PATH = location.pathname.replace(/[^\/]*$/,''), KEY = 'menu:' + PATH, DRAFT = KEY + 'draft', CONN = KEY + 'conn';
+var data = window.MENU, baseSha = null, busy = false, blobs = {}, urls = {};
 
-function status(t){$('status').textContent=t}
-function sendPreview(){var f=$('frame');if(f.contentWindow&&location.origin!=='null')f.contentWindow.postMessage(data,location.origin)}
-addEventListener('message',function(e){if(e.source===$('frame').contentWindow&&e.data==='preview-ready')sendPreview()});
+function status(t){ $('status').textContent = t }
+function normalize(){
+  data.theme = data.theme || {}; data.on = data.on || {}; data.slides = data.slides || []; data.slider = data.slider || {};
+  data.popup = data.popup || {}; data.effect = data.effect || {}; data.wifi = data.wifi || {}; data.open = data.open || {};
+  data.categories.forEach(function(c){ c.items = c.items || [] });
+}
+var pvTimer;
+function sendPreview(extra){
+  clearTimeout(pvTimer);
+  pvTimer = setTimeout(function(){
+    var f = $('frame');
+    if(f.contentWindow && location.origin !== 'null') f.contentWindow.postMessage(Object.assign({data:data, media:urls}, extra), location.origin);
+  }, 250);
+}
+addEventListener('message', function(e){ if(e.source === $('frame').contentWindow && e.data === 'preview-ready') sendPreview() });
 function changed(){
-  dirty=true;sendPreview();
-  status(save(DRAFT,{data:data,sha:baseSha})?'تغییرات هنوز منتشر نشده':'حافظه‌ی مرورگر پر است؛ همین حالا منتشر کنید یا فایل را دانلود کنید');
-}
-function el(tag,props,kids){var e=document.createElement(tag);for(var k in props||{})e[k]=props[k];(kids||[]).forEach(function(c){e.appendChild(c)});return e}
-function field(label,obj,key,type){
-  var i=el(type==='area'?'textarea':'input');
-  if(type==='color')i.type='color';
-  i.value=obj[key]||'';
-  i.oninput=function(){obj[key]=i.value;changed()};
-  return el('div',{},[el('label',{textContent:label}),i]);
-}
-function digits(s){
-  return s.replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/\D/g,'');
-}
-function btn(text,fn,cls){return el('button',{textContent:text,className:cls||'',onclick:fn})}
-function move(arr,i,d){var j=i+d;if(j<0||j>=arr.length)return;var t=arr[i];arr[i]=arr[j];arr[j]=t;changed();render()}
-function remove(arr,i,what){if(confirm('«'+what+'» حذف شود؟')){arr.splice(i,1);changed();render()}}
-
-function shrink(file,done){
-  var img=new Image(), u=URL.createObjectURL(file);
-  img.onload=function(){
-    var size=420, s=Math.min(img.width,img.height), c=el('canvas',{width:size,height:size}), x=c.getContext('2d');
-    x.fillStyle='#fff';x.fillRect(0,0,size,size);
-    x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);
-    URL.revokeObjectURL(u);done(c.toDataURL('image/jpeg',0.72));
-  };
-  img.onerror=function(){alert('این عکس باز نشد. یک عکس JPG یا PNG انتخاب کنید.')};
-  img.src=u;
+  sendPreview();
+  status(save(DRAFT, {data:data, sha:baseSha}) ? 'تغییرات هنوز منتشر نشده' : 'حافظه‌ی مرورگر پر است؛ همین حالا منتشر کنید');
 }
 
-function select(label,obj,key,options){
-  var s=el('select',{},options.map(function(o){return el('option',{value:o[0],textContent:o[1]})}));
-  s.value=obj[key]!=null?obj[key]:options[0][0];
-  s.onchange=function(){obj[key]=s.value;changed()};
-  return el('div',{},[el('label',{textContent:label}),s]);
+/* ذخیره‌ی فایل‌های منتشرنشده روی همین دستگاه */
+var dbp = new Promise(function(ok){
+  try{
+    var r = indexedDB.open('menu-media', 1);
+    r.onupgradeneeded = function(){ r.result.createObjectStore('f') };
+    r.onsuccess = function(){ ok(r.result) }; r.onerror = function(){ ok(null) };
+  }catch(e){ ok(null) }
+});
+function idb(mode, fn){
+  return dbp.then(function(db){ return db && new Promise(function(ok){
+    var t = db.transaction('f', mode), out = fn(t.objectStore('f'));
+    t.oncomplete = function(){ ok(out) }; t.onerror = t.onabort = function(){ ok(null) };
+  }) });
 }
-function check(label,obj,key){
-  var c=el('input',{type:'checkbox',checked:!!obj[key]});
-  c.onchange=function(){obj[key]=c.checked;changed()};
-  return el('label',{},[c,document.createTextNode(' '+label)]);
+function keep(path, blob){
+  blobs[path] = blob; urls[path] = URL.createObjectURL(blob);
+  return idb('readwrite', function(s){ s.put(blob, KEY + path) });
 }
-function color(label,obj,key,def){
-  var c=el('input',{type:'color',value:obj[key]||def});
-  c.oninput=function(){obj[key]=c.value;changed()};
-  return el('div',{},[el('label',{textContent:label}),c]);
-}
-function range(label,obj,key,min,max,def){
-  var r=el('input',{type:'range',min:min,max:max,value:obj[key]!=null?obj[key]:def});
-  r.oninput=function(){obj[key]=Number(r.value);changed()};
-  return el('div',{},[el('label',{textContent:label}),r]);
-}
-function picture(label,key,maxW,type){
-  var file=el('input',{type:'file',accept:'image/*',hidden:true});
-  file.onchange=function(){if(!file.files[0])return;
-    var img=new Image(),u=URL.createObjectURL(file.files[0]);
-    img.onload=function(){
-      var s=Math.min(1,maxW/img.width,maxW/img.height),c=el('canvas',{width:Math.round(img.width*s),height:Math.round(img.height*s)});
-      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
-      data[key]=c.toDataURL(type,0.75);changed();render();
+function restore(){
+  return idb('readonly', function(s){
+    s.openCursor().onsuccess = function(e){
+      var c = e.target.result; if(!c) return;
+      var k = String(c.key);
+      if(k.indexOf(KEY) === 0){ var p = k.slice(KEY.length); blobs[p] = c.value; urls[p] = URL.createObjectURL(c.value) }
+      c.continue();
     };
-    img.onerror=function(){alert('این عکس باز نشد.')};img.src=u;
-  };
-  var row=el('div',{className:'row'},[el('label',{className:'btn',textContent:(data[key]?'تغییر ':'افزودن ')+label},[file])]);
-  if(data[key])row.appendChild(btn('حذف '+label,function(){data[key]='';changed();render()},'del'));
-  return el('div',{},[data[key]?el('img',{src:data[key],className:'thumb'}):el('span'),row]);
+  });
 }
-var THEMES={
+function walk(o, fn){
+  Object.keys(o).forEach(function(k){
+    var v = o[k];
+    if(typeof v === 'string') fn(o, k, v); else if(v && typeof v === 'object') walk(v, fn);
+  });
+}
+function refs(){ var out = []; walk(data, function(o,k,v){ if(/^media\/[\w.-]+$/.test(v) && out.indexOf(v) < 0) out.push(v) }); return out }
+function newPath(ext){ return 'media/' + Date.now().toString(36) + Math.random().toString(36).slice(2,7) + '.' + ext }
+
+function prepareImage(file, max, png){
+  return new Promise(function(ok, no){
+    if(file.type === 'image/gif'){ file.size > 4e6 ? no('حجم GIF باید کمتر از ۴ مگابایت باشد.') : ok([file,'gif']); return }
+    var img = new Image(), u = URL.createObjectURL(file);
+    img.onload = function(){
+      var s = Math.min(1, max/img.width, max/img.height), c = el('canvas', {width:Math.round(img.width*s), height:Math.round(img.height*s)}), x = c.getContext('2d');
+      if(!png){ x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height) }
+      x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      c.toBlob(function(b){ b ? ok([b, png?'png':'jpg']) : no('پردازش عکس ناموفق بود.') }, png?'image/png':'image/jpeg', 0.8);
+    };
+    img.onerror = function(){ no('این عکس باز نشد. JPG یا PNG انتخاب کنید.') };
+    img.src = u;
+  });
+}
+function prepareVideo(file){
+  return new Promise(function(ok, no){
+    var ext = (file.name.split('.').pop() || '').toLowerCase();
+    if(ext !== 'mp4' && ext !== 'webm') return no('فقط ویدیوی MP4 یا WebM. ویدیوی آیفون (MOV) را اول به MP4 تبدیل کنید.');
+    if(file.size > 20e6) return no('حجم ویدیو باید کمتر از ۲۰ مگابایت باشد. بهتر است زیر ۵ مگابایت باشد.');
+    var v = document.createElement('video'), u = URL.createObjectURL(file);
+    function done(good){ URL.revokeObjectURL(u); good ? ok([file, ext]) : no('مرورگر این ویدیو را پخش نمی‌کند. آن را با فرمت MP4 (H.264) ذخیره کنید.') }
+    v.preload = 'metadata'; v.onloadedmetadata = function(){ done(v.videoWidth > 0) }; v.onerror = function(){ done(false) }; v.src = u;
+  });
+}
+function prepareFont(file){
+  var ext = (file.name.split('.').pop() || '').toLowerCase();
+  if(['woff2','woff','ttf','otf'].indexOf(ext) < 0 || file.size > 2e6) return Promise.reject('فونت باید woff2، woff، ttf یا otf و کمتر از ۲ مگابایت باشد.');
+  return Promise.resolve([file, ext]);
+}
+function addFile(file, kind, max, png){
+  var isVid = file.type.indexOf('video/') === 0 || /\.(mp4|webm|mov)$/i.test(file.name);
+  var p = kind === 'font' ? prepareFont(file) : isVid ? prepareVideo(file) : prepareImage(file, max, png);
+  return p.then(function(r){ var path = newPath(r[1]); return keep(path, r[0]).then(function(){ return path }) });
+}
+
+/* اجزای فرم */
+function el(tag, props, kids){ var e = document.createElement(tag); for(var k in props||{}) e[k] = props[k]; (kids||[]).forEach(function(c){ if(c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c) }); return e }
+function box(kids, cls){ return el('div', {className: cls || 'box'}, kids) }
+function help(t){ return el('p', {className:'help', textContent:t}) }
+function btn(text, fn, cls){ return el('button', {type:'button', textContent:text, className:cls||'', onclick:fn}) }
+function field(label, obj, key, type, extra){
+  var i = el(type === 'area' ? 'textarea' : 'input', extra || {});
+  if(type === 'time') i.type = 'time';
+  i.value = obj[key] || '';
+  i.oninput = function(){ obj[key] = i.value; changed() };
+  return el('div', {}, [el('label', {textContent:label}), i]);
+}
+function digits(s){ return toLatin(s).replace(/\D/g,'') }
+function numberField(label, obj, key){
+  var i = el('input', {inputMode:'numeric', value:obj[key]||'', dir:'ltr'});
+  i.oninput = function(){ obj[key] = Number(digits(i.value)) || 0; changed() };
+  return el('div', {}, [el('label', {textContent:label}), i]);
+}
+function dates(obj){
+  function one(label, key){
+    var i = el('input', {value:obj[key]||'', dir:'ltr', placeholder:jalaliToday()}), w = el('p', {className:'help del'});
+    function chk(){ w.textContent = i.value && !jalaliNorm(i.value) ? 'تاریخ را مثل ' + jalaliToday() + ' بنویسید' : '' }
+    i.oninput = function(){ obj[key] = i.value; chk(); changed() }; chk();
+    return el('div', {}, [el('label', {textContent:label}), i, w]);
+  }
+  return el('div', {}, [box([one('نمایش از تاریخ', 'from'), one('تا تاریخ', 'to')], 'two'), help('تاریخ شمسی؛ خالی یعنی بدون محدودیت. امروز: ' + jalaliToday())]);
+}
+function select(label, obj, key, options, rerender){
+  var s = el('select', {}, options.map(function(o){ return el('option', {value:o[0], textContent:o[1]}) }));
+  s.value = obj[key] != null ? obj[key] : options[0][0];
+  s.onchange = function(){ obj[key] = s.value; changed(); if(rerender) render() };
+  return el('div', {}, [el('label', {textContent:label}), s]);
+}
+function check(label, obj, key, inverse){
+  var c = el('input', {type:'checkbox', checked: inverse ? obj[key] !== false : !!obj[key]});
+  c.onchange = function(){ obj[key] = c.checked; changed() };
+  return el('label', {className:'sw'}, [el('span', {textContent:label}), c]);
+}
+function featureName(k){ var n = k; FEATURES.forEach(function(g){ g[1].forEach(function(f){ if(f[0] === k) n = f[1] }) }); return n }
+function sw(key, big){
+  var c = el('input', {type:'checkbox', checked:isOn(data, key)});
+  c.onchange = function(){ data.on[key] = c.checked; changed(); render() };
+  return el('label', {className:'sw' + (big ? ' big' : '')}, [el('span', {textContent:featureName(key)}), c]);
+}
+function color(label, obj, key, def){
+  var c = el('input', {type:'color', value:obj[key] || def});
+  c.oninput = function(){ obj[key] = c.value; changed() };
+  return el('div', {}, [el('label', {textContent:label}), box([c, btn('↺', function(){ delete obj[key]; changed(); render() })], 'row nowrap')]);
+}
+function range(label, obj, key, min, max, def){
+  var v = obj[key] != null ? obj[key] : def, out = el('span', {textContent:' (' + v + ')'});
+  var r = el('input', {type:'range', min:min, max:max, value:v});
+  r.oninput = function(){ obj[key] = Number(r.value); out.textContent = ' (' + r.value + ')'; changed() };
+  return el('div', {}, [el('label', {}, [label, out]), r]);
+}
+function fileButton(text, accept, multiple, onFiles){
+  var f = el('input', {type:'file', accept:accept, multiple:multiple, hidden:true});
+  f.onchange = function(){ var list = Array.prototype.slice.call(f.files); f.value = ''; if(list.length) onFiles(list) };
+  return el('label', {className:'btn'}, [text, f]);
+}
+function upload(files, kind, max, png, use){
+  status('در حال آماده‌سازی فایل…');
+  files.reduce(function(chain, file){
+    return chain.then(function(){ return addFile(file, kind, max, png).then(use).catch(function(e){ alert(file.name + ': ' + (e.message || e)) }) });
+  }, Promise.resolve()).then(function(){ changed(); render() });
+}
+function isVideo(p){ return /\.(mp4|webm)$/.test(p || '') }
+function thumb(p){ return isVideo(p) ? el('video', {src:urls[p]||p, className:'thumb', muted:true, controls:true, preload:'metadata'}) : el('img', {src:urls[p]||p, className:'thumb'}) }
+var ACCEPT = {image:'image/*', video:'video/mp4,video/webm', any:'image/*,video/mp4,video/webm'};
+function media(label, obj, key, kind, max, png){
+  var has = obj[key];
+  return el('div', {}, [el('label', {textContent:label}), has ? thumb(has) : null, box([
+    fileButton(has ? 'تغییر' : 'انتخاب فایل', ACCEPT[kind], false, function(f){ upload(f, kind, max||1000, png, function(p){ obj[key] = p }) }),
+    has ? btn('حذف', function(){ obj[key] = ''; changed(); render() }, 'del') : null], 'row')]);
+}
+
+/* فهرست‌ها */
+var opened = new WeakSet();
+function details(obj, cls, summaryKids, body){
+  var d = el('details', {className:cls, open:opened.has(obj)}, [el('summary', {}, summaryKids)]);
+  d.ontoggle = function(){ d.open ? opened.add(obj) : opened.delete(obj); if(d.open && d.children.length === 1) body().forEach(function(x){ if(x) d.appendChild(x) }) };
+  if(d.open) body().forEach(function(x){ if(x) d.appendChild(x) });
+  return d;
+}
+function move(arr, i, d){ var j = i + d; if(j < 0 || j >= arr.length) return; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; changed(); render() }
+function remove(arr, i, what){ if(confirm('«' + (what || 'بدون نام') + '» حذف شود؟')){ arr.splice(i,1); changed(); render() } }
+function actions(arr, i, name){
+  return box([btn('▲', function(){ move(arr,i,-1) }), btn('▼', function(){ move(arr,i,1) }),
+    btn('کپی', function(){ arr.splice(i+1, 0, JSON.parse(JSON.stringify(arr[i]))); changed(); render() }),
+    btn('حذف', function(){ remove(arr,i,name) }, 'del')], 'row');
+}
+function en(label, obj, key, type){ return isOn(data,'lang2') ? field(label + ' (انگلیسی)', obj, key + 'En', type, {dir:'ltr'}) : null }
+
+/* تب غذاها */
+function itemEditor(c, it, ii){
+  var on = function(k){ return isOn(data,k) };
+  var pic = it.image ? el('img', {src:urls[it.image]||it.image, loading:'lazy'}) : null;
+  var flags = (!it.available ? ' • تمام شده' : '') + (it.hidden ? ' • مخفی' : '') + (it.featured ? ' • ویژه' : '');
+  return details(it, 'sub', [pic, it.name || 'غذای جدید', el('span', {textContent:' ' + (it.price ? it.price.toLocaleString('fa-IR') : '') + flags})], function(){
+    it.images = it.images || []; it.sizes = it.sizes || [];
+    var sizeBox = null;
+    if(on('sizes')){
+      sizeBox = el('div', {}, [el('label', {textContent:'سایزها (اختیاری؛ اگر پر شود جای قیمت اصلی را می‌گیرد)'})].concat(it.sizes.map(function(z, zi){
+        var n = el('input', {value:z.name||'', placeholder:'مثلاً بزرگ'}); n.oninput = function(){ z.name = n.value; changed() };
+        var p = el('input', {value:z.price||'', placeholder:'قیمت', inputMode:'numeric', dir:'ltr'}); p.oninput = function(){ z.price = Number(digits(p.value))||0; changed() };
+        return el('div', {}, [box([n, p, btn('✕', function(){ it.sizes.splice(zi,1); changed(); render() }, 'del')], 'row nowrap'), en('نام سایز', z, 'name')]);
+      })).concat([box([btn('+ سایز', function(){ it.sizes.push({name:'',price:0}); changed(); render() })], 'row')]));
+    }
+    var gallery = null;
+    if(on('gallery')){
+      gallery = el('div', {}, [el('label', {textContent:'عکس‌های بیشتر'}), el('div', {className:'pics'}, it.images.map(function(p, pi){
+        return el('div', {}, [el('img', {src:urls[p]||p}), btn('✕', function(){ it.images.splice(pi,1); changed(); render() }, 'del')]);
+      })), box([fileButton('+ افزودن عکس‌ها', 'image/*', true, function(f){ upload(f, 'image', 1000, false, function(p){ it.images.push(p) }) })], 'row')]);
+    }
+    var mover = el('select', {}, data.categories.map(function(x, xi){ return el('option', {value:xi, textContent:x.name}) }));
+    mover.value = data.categories.indexOf(c);
+    mover.onchange = function(){ c.items.splice(ii,1); data.categories[mover.value].items.push(it); changed(); render() };
+    return [
+      field('نام غذا', it, 'name'), en('نام غذا', it, 'name'),
+      field('توضیح', it, 'desc', 'area'), en('توضیح', it, 'desc', 'area'),
+      numberField('قیمت (فقط عدد)', it, 'price'),
+      on('discount') ? numberField('قیمت قبل از تخفیف (خط می‌خورد)', it, 'oldPrice') : null,
+      sizeBox,
+      check('موجود است', it, 'available'), check('پیشنهاد ویژه', it, 'featured'), check('مخفی شود', it, 'hidden'),
+      on('badges') ? field('برچسب (مثلاً: جدید، پرفروش، تند)', it, 'tag') : null, on('badges') ? en('برچسب', it, 'tag') : null,
+      on('images') ? media('عکس اصلی', it, 'image', 'image', 1000) : null,
+      gallery,
+      on('video') ? media('ویدیوی کوتاه (MP4)', it, 'video', 'video') : null,
+      on('extra') ? field('مواد تشکیل‌دهنده', it, 'ingredients', 'area') : null, on('extra') ? en('مواد', it, 'ingredients', 'area') : null,
+      on('extra') ? box([numberField('کالری', it, 'calories'), numberField('آماده‌سازی (دقیقه)', it, 'time')], 'two') : null,
+      el('label', {textContent:'دسته'}), mover,
+      actions(c.items, ii, it.name)];
+  });
+}
+function foodTab(){
+  return data.categories.map(function(c, ci){
+    return details(c, 'cat', ['دسته: ' + c.name + ' ', el('span', {textContent:'(' + c.items.length.toLocaleString('fa-IR') + ')' + (c.hidden?' • مخفی':'')})], function(){
+      return [field('نام دسته', c, 'name'), en('نام دسته', c, 'name'), field('ایموجی (اختیاری)', c, 'icon'),
+        isOn(data,'catImages') ? media('عکس سردر دسته', c, 'image', 'image', 1200) : null,
+        check('این دسته مخفی باشد', c, 'hidden'), actions(data.categories, ci, c.name)]
+        .concat(c.items.map(function(it, ii){ return itemEditor(c, it, ii) }))
+        .concat([box([btn('+ غذای جدید', function(){ var it = {name:'',desc:'',price:0,image:'',available:true}; c.items.push(it); opened.add(it); changed(); render() }, 'main')], 'row')]);
+    });
+  }).concat([box([btn('+ دسته‌ی جدید', function(){ var c = {name:'دسته‌ی جدید', items:[]}; data.categories.push(c); opened.add(c); changed(); render() })], 'row')]);
+}
+
+/* تب پوستر و مناسبت‌ها */
+var TEMPLATES = {
+  'نوروز':['نوروزتان پیروز 🌱','سالی پر از سلامتی و شادی برایتان آرزو می‌کنیم.','#2f6b4f'],
+  'یلدا':['یلدا مبارک 🍉','بلندترین شب سال را کنار ما باشید.','#8c1c2b'],
+  'عید':['عید شما مبارک ✨','','#1f5f8b'],
+  'تخفیف':['تخفیف ویژه 🎉','همین هفته؛ جزئیات را بپرسید.','#c2571a'],
+  'خوش‌آمد':['خوش آمدید','نوش جان!','#4a3b6b']
+};
+function eventsTab(){
+  var s = data.slider, p = data.popup, e = data.effect;
+  var slides = data.slides.map(function(x, i){
+    return details(x, 'sub', [x.media && !isVideo(x.media) ? el('img', {src:urls[x.media]||x.media}) : null, 'پوستر: ' + (x.title || 'بدون عنوان'), el('span', {textContent:x.on === false ? ' • خاموش' : !inDates(x) ? ' • خارج از تاریخ' : ''})], function(){
+      var m = media('عکس، GIF یا ویدیو (اختیاری)', x, 'media', 'any', 1400);
+      return [check('این پوستر نمایش داده شود', x, 'on', true), field('عنوان تبریک', x, 'title'), en('عنوان', x, 'title'),
+        field('متن', x, 'text', 'area'), en('متن', x, 'text', 'area'), m,
+        color('رنگ زمینه (وقتی عکس ندارد)', x, 'bg', data.color || '#a63d2f'), color('رنگ نوشته', x, 'color', '#ffffff'),
+        select('چینش متن', x, 'align', [['center','وسط'],['right','راست'],['left','چپ']]),
+        select('جای متن', x, 'valign', [['bottom','پایین'],['center','وسط'],['top','بالا']]),
+        dates(x), actions(data.slides, i, x.title)];
+    });
+  });
+  var addSlide = function(t){ var x = {on:true, title:t?t[0]:'', text:t?t[1]:'', bg:t?t[2]:''}; data.slides.push(x); opened.add(x); data.on.slider = true; changed(); render() };
+  return [
+    box([sw('slider', true), help('پوسترها زیر هدر نمایش داده می‌شوند و خودکار عوض می‌شوند.'),
+      range('هر پوستر چند ثانیه بماند', s, 'seconds', 2, 15, 5),
+      select('نوع حرکت', s, 'effect', [['fade','محو شدن'],['move','کشویی'],['zoom','زوم']]),
+      select('اندازه‌ی قاب', s, 'ratio', [['16/9','افقی'],['3/1','باریک'],['4/3','نیمه‌مربع'],['1/1','مربع']]),
+      el('label', {textContent:'افزودن پوستر آماده'}),
+      box(Object.keys(TEMPLATES).map(function(n){ return btn(n, function(){ addSlide(TEMPLATES[n]) }) }).concat([btn('+ پوستر خالی', function(){ addSlide() }, 'main')]), 'row')
+    ].concat(slides)),
+    box([sw('popup', true), help('یک بار برای هر مشتری، موقع باز کردن منو.'),
+      field('عنوان', p, 'title'), en('عنوان', p, 'title'), field('متن', p, 'text', 'area'), en('متن', p, 'text', 'area'),
+      media('عکس', p, 'image', 'image', 1200), select('چینش متن', p, 'align', [['center','وسط'],['right','راست'],['left','چپ']]), dates(p),
+      box([btn('نمایش در پیش‌نمایش', function(){ sendPreview({popup:true}); if(!document.body.classList.contains('show') && innerWidth < 1060) $('preview').click() })], 'row')]),
+    box([sw('effect', true), select('نوع افکت', e, 'emoji', [['❄️','❄️ برف'],['🌸','🌸 شکوفه'],['🎉','🎉 جشن'],['🍉','🍉 یلدا'],['🎈','🎈 بادکنک'],['❤️','❤️ قلب'],['⭐','⭐ ستاره'],['🍂','🍂 پاییز']]), dates(e)]),
+    box([sw('splash', true), help('لوگو و نام رستوران برای یک لحظه، پیش از منو.')])
+  ];
+}
+
+/* تب هدر */
+function headerTab(){
+  var t = data.theme;
+  return [
+    box([sw('logo', true), media('لوگو (PNG شفاف بهتر است)', data, 'logo', 'image', 400, true), check('لوگوی دایره‌ای', t, 'roundLogo')]),
+    box([sw('banner', true), media('عکس پس‌زمینه‌ی هدر', data, 'banner', 'image', 1400), range('تیرگی روی عکس', t, 'shade', 0, 85, 40)]),
+    box([sw('name', true), field('نام رستوران', data, 'name'), en('نام', data, 'name'), sw('tagline'), field('شعار', data, 'tagline'), en('شعار', data, 'tagline')]),
+    box([sw('notice', true), field('متن اطلاعیه', data, 'notice'), en('اطلاعیه', data, 'notice'), sw('marquee')]),
+    box([sw('openStatus', true), box([field('ساعت باز شدن', data.open, 'from', 'time'), field('ساعت بسته شدن', data.open, 'to', 'time')], 'two')]),
+    box([color('رنگ هدر', t, 'headerBg', data.color || '#a63d2f'), color('رنگ نوشته‌ی هدر', t, 'headerText', '#ffffff'),
+      select('ارتفاع هدر', t, 'headerSize', [['m','متوسط'],['s','کوتاه'],['l','بلند']]),
+      select('چینش هدر', t, 'align', [['center','وسط'],['right','راست'],['left','چپ']])])
+  ];
+}
+
+/* تب ظاهر */
+var THEMES = {  // اصلی، زمینه، کارت، نوشته، توضیح، زمینه‌ی دوم
   'کلاسیک':['#a63d2f','#faf7f2','#ffffff','#231f1c','#776d65'],
   'تیره و طلایی':['#c9a24b','#141414','#202020','#f3efe6','#a8a196'],
   'سبز باغ':['#2f6b4f','#f3f7f2','#ffffff','#1d2b23','#65756b'],
   'آبی دریا':['#1f5f8b','#f1f6fa','#ffffff','#17242e','#64747f'],
-  'کافه':['#6f4a32','#f4ece3','#fffaf4','#2e2119','#86736a']
+  'کافه':['#6f4a32','#f4ece3','#fffaf4','#2e2119','#86736a'],
+  'سنتی فیروزه‌ای':['#0f7c80','#f7f0e1','#fffdf7','#21302f','#6d7a73','#e4d3ad'],
+  'صورتی شیرینی':['#c2447a','#fff3f7','#ffffff','#3a1f2b','#8d6b7a','#ffdbe8'],
+  'شب زرشکی':['#e0565f','#1b0e12','#2a171d','#f8eaec','#b79aa0','#3a1520']
 };
-var opened={};
-function render(){
-  var t=data.theme||(data.theme={});
-  var head=$('head');head.textContent='';
-  [field('نام رستوران',data,'name'),field('شعار زیر نام',data,'tagline'),field('نوار اطلاعیه (مثلاً: ارسال رایگان)',data,'notice'),
-   picture('لوگو','logo',300,'image/png'),check('لوگوی دایره‌ای',t,'roundLogo'),
-   picture('عکس پس‌زمینه‌ی هدر','banner',1200,'image/jpeg'),range('تیرگی روی عکس',t,'shade',0,80,40),
-   color('رنگ پس‌زمینه‌ی هدر (وقتی عکس ندارد)',t,'headerBg',data.color||'#a63d2f'),color('رنگ نوشته‌ی هدر',t,'headerText','#ffffff'),
-   select('ارتفاع هدر',t,'headerSize',[['m','متوسط'],['s','کوتاه'],['l','بلند']]),
-   select('چینش',t,'align',[['center','وسط'],['right','راست']]),
-   check('نام رستوران مخفی شود (اگر در لوگو هست)',t,'hideName')].forEach(function(x){head.appendChild(x)});
-
-  var look=$('look');look.textContent='';
-  look.appendChild(el('label',{textContent:'قالب آماده'}));
-  look.appendChild(el('div',{className:'row'},Object.keys(THEMES).map(function(n){return btn(n,function(){
-    var v=THEMES[n];data.color=v[0];t.bg=v[1];t.card=v[2];t.ink=v[3];t.mute=v[4];t.headerBg='';t.headerText='';changed();render()})})));
-  [color('رنگ اصلی',data,'color','#a63d2f'),color('رنگ زمینه',t,'bg','#faf7f2'),color('رنگ کارت غذا',t,'card','#ffffff'),color('رنگ نوشته',t,'ink','#231f1c'),color('رنگ توضیحات',t,'mute','#776d65'),
-   select('چیدمان غذاها',t,'layout',[['list','لیستی'],['grid','دو ستونه']]),
-   range('گردی گوشه‌ها',t,'radius',0,28,14),range('اندازه‌ی نوشته',t,'fontSize',13,21,16),
-   check('کادر جستجوی غذا',t,'search')].forEach(function(x){look.appendChild(x)});
-
-  var info=$('info');info.textContent='';
-  [['تلفن','phone'],['آدرس','address'],['ساعت کاری','hours'],['آیدی اینستاگرام','instagram'],['آیدی تلگرام','telegram'],['شماره‌ی واتساپ','whatsapp'],['متن پایین صفحه','footerText'],['واحد پول','currency']].forEach(function(f){info.appendChild(field(f[0],data,f[1]))});
-
-  var box=$('cats');box.textContent='';sendPreview();
-  data.categories.forEach(function(c,ci){
-    var d=el('details',{open:!!opened[ci]});
-    d.ontoggle=function(){opened[ci]=d.open};
-    var sum=el('summary',{textContent:'دسته: '+c.name+' ('+c.items.length.toLocaleString('fa-IR')+')'});
-    d.appendChild(sum);
-    d.appendChild(field('نام دسته',c,'name'));
-    d.appendChild(field('ایموجی دسته (اختیاری)',c,'icon'));
-    d.appendChild(check('این دسته مخفی باشد',c,'hidden'));
-    d.appendChild(el('div',{className:'row'},[
-      btn('▲ بالا',function(){opened={};move(data.categories,ci,-1)}),
-      btn('▼ پایین',function(){opened={};move(data.categories,ci,1)}),
-      btn('حذف دسته',function(){opened={};remove(data.categories,ci,c.name)},'del')]));
-    c.items.forEach(function(it,ii){
-      var box2=el('div',{className:'item'});
-      box2.appendChild(field('نام غذا',it,'name'));
-      box2.appendChild(field('توضیح',it,'desc','area'));
-      var p=el('input',{inputMode:'numeric',value:it.price||'',dir:'ltr'});
-      p.oninput=function(){it.price=Number(digits(p.value))||0;changed()};
-      box2.appendChild(el('label',{textContent:'قیمت (فقط عدد)'}));box2.appendChild(p);
-      var old=el('input',{inputMode:'numeric',value:it.oldPrice||'',dir:'ltr'});
-      old.oninput=function(){it.oldPrice=Number(digits(old.value))||0;changed()};
-      box2.appendChild(el('label',{textContent:'قیمت قبل از تخفیف (اختیاری، خط می‌خورد)'}));box2.appendChild(old);
-      box2.appendChild(field('برچسب (مثلاً: جدید، پرفروش، تند)',it,'tag'));
-      box2.appendChild(check('مخفی شود',it,'hidden'));
-      var chk=el('input',{type:'checkbox',checked:it.available});
-      chk.onchange=function(){it.available=chk.checked;changed()};
-      var file=el('input',{type:'file',accept:'image/*',hidden:true});
-      file.onchange=function(){if(file.files[0])shrink(file.files[0],function(url){it.image=url;changed();render()})};
-      var row=el('div',{className:'row'});
-      if(it.image)row.appendChild(el('img',{src:it.image}));
-      row.appendChild(el('label',{className:'btn',textContent:it.image?'تغییر عکس':'افزودن عکس'},[file]));
-      if(it.image)row.appendChild(btn('حذف عکس',function(){it.image='';changed();render()}));
-      box2.appendChild(row);
-      box2.appendChild(el('div',{className:'row'},[
-        el('label',{},[chk,document.createTextNode(' موجود است')]),
-        btn('▲',function(){move(c.items,ii,-1)}),
-        btn('▼',function(){move(c.items,ii,1)}),
-        btn('کپی',function(){c.items.splice(ii+1,0,JSON.parse(JSON.stringify(it)));changed();render()}),
-        btn('حذف',function(){remove(c.items,ii,it.name)},'del')]));
-      d.appendChild(box2);
-    });
-    d.appendChild(el('div',{className:'row'},[btn('+ غذای جدید',function(){opened[ci]=true;c.items.push({name:'',desc:'',price:0,image:'',available:true});changed();render()})]));
-    box.appendChild(d);
-  });
+var ALIGN = [['','پیش‌فرض'],['right','راست'],['center','وسط'],['left','چپ']];
+function lookTab(){
+  var t = data.theme;
+  return [
+    box([el('label', {textContent:'قالب آماده'}), box(Object.keys(THEMES).map(function(n){ return btn(n, function(){
+      var v = THEMES[n]; data.color = v[0]; t.bg = v[1]; t.card = v[2]; t.ink = v[3]; t.mute = v[4];
+      if(v[5]){ t.bg2 = v[5]; t.bgType = 'gradient' } else if(t.bgType === 'gradient') t.bgType = 'color';
+      delete t.headerBg; delete t.headerText; delete t.titleColor; delete t.priceColor; changed(); render() }) }), 'row')]),
+    box([color('رنگ اصلی', data, 'color', '#a63d2f'), color('رنگ عنوان دسته‌ها', t, 'titleColor', data.color || '#a63d2f'), color('رنگ قیمت', t, 'priceColor', data.color || '#a63d2f'),
+      color('رنگ زمینه', t, 'bg', '#faf7f2'), color('رنگ کارت', t, 'card', '#ffffff'), color('رنگ نوشته', t, 'ink', '#231f1c'), color('رنگ توضیحات', t, 'mute', '#776d65')]),
+    box([select('پس‌زمینه‌ی منو', t, 'bgType', [['color','رنگ ساده'],['gradient','دو رنگ (گرادیان)'],['image','عکس']], true),
+      t.bgType === 'gradient' ? color('رنگ دوم', t, 'bg2', '#f0e0cc') : null,
+      t.bgType === 'image' ? media('عکس پس‌زمینه', t, 'bgImage', 'image', 1400) : null,
+      t.bgType === 'image' ? range('کم‌رنگ کردن عکس (برای خوانا ماندن متن)', t, 'bgShade', 0, 95, 70) : null,
+      range('غلظت کارت‌ها (کمتر = شیشه‌ای‌تر)', t, 'cardOpacity', 20, 100, 100),
+      select('سبک کارت', t, 'cardStyle', [['shadow','سایه‌دار'],['border','خط دور'],['flat','ساده']])]),
+    box([select('چیدمان غذاها', t, 'layout', [['list','لیستی'],['grid','دو ستونه'],['big','عکس بزرگ'],['classic','منوی کلاسیک بدون عکس']]),
+      select('شکل عکس', t, 'imageShape', [['soft','گوشه‌گرد'],['square','مربع'],['round','دایره']]),
+      select('جای عکس (در حالت لیستی)', t, 'imageSide', [['right','راست'],['left','چپ']]),
+      range('اندازه‌ی عکس (در حالت لیستی)', t, 'imageSize', 60, 140, 88),
+      select('سبک عنوان دسته', t, 'titleStyle', [['plain','ساده'],['line','خط زیر'],['badge','کادر رنگی'],['sides','خط دو طرف']]),
+      select('سبک نوار دسته‌ها', t, 'navStyle', [['pills','دکمه‌ای'],['tabs','زبانه‌ای'],['circles','دایره‌ی عکس‌دار']]),
+      range('گردی گوشه‌ها', t, 'radius', 0, 28, 14), range('اندازه‌ی نوشته', t, 'fontSize', 13, 21, 16)]),
+    box([el('b', {textContent:'چینش متن‌ها'}), select('اطلاعیه', t, 'alignNotice', ALIGN), select('عنوان دسته‌ها', t, 'alignTitle', ALIGN),
+      select('متن غذاها', t, 'alignItem', ALIGN), select('پایین صفحه', t, 'alignFooter', ALIGN), help('چینش هدر در تب «هدر» و چینش پوسترها داخل هر پوستر است.')]),
+    box([el('label', {textContent:'فونت دلخواه (پیش‌فرض: وزیرمتن)'}), box([
+      fileButton(t.font ? 'تغییر فونت' : 'انتخاب فایل فونت', '.woff2,.woff,.ttf,.otf', false, function(f){ upload(f, 'font', 0, false, function(p){ t.font = p }) }),
+      t.font ? btn('حذف فونت', function(){ t.font = ''; changed(); render() }, 'del') : null], 'row')])
+  ];
 }
 
-function fileText(){return 'window.MENU = '+JSON.stringify(data,null,1)+';\n'}
+function aboutTab(){
+  function f(label, key, feature, type){ return box([feature ? sw(feature, true) : null, field(label, data, key, type), ['address','hours','footerText'].indexOf(key) >= 0 ? en(label, data, key) : null]) }
+  return [
+    box([field('واحد پول', data, 'currency'), en('واحد پول', data, 'currency')]),
+    f('شماره تلفن', 'phone', 'phone'), f('آدرس', 'address', 'address'), f('ساعت کاری (متن)', 'hours', 'hours'),
+    f('آیدی اینستاگرام', 'instagram', 'instagram'), f('آیدی تلگرام', 'telegram', 'telegram'), f('شماره‌ی واتساپ', 'whatsapp', 'whatsapp'),
+    box([sw('wifi', true), field('نام شبکه', data.wifi, 'name'), field('رمز', data.wifi, 'pass'), help('این رمز در منوی عمومی دیده می‌شود.')]),
+    f('لینک مسیریابی (از گوگل‌مپ، نشان یا بلد)', 'map', 'map'),
+    f('متن پایان صفحه', 'footerText', 'footerText', 'area')
+  ];
+}
+function featuresTab(){
+  return [help('هر امکان را از اینجا روشن یا خاموش کنید. خاموش کردن، اطلاعاتش را پاک نمی‌کند.')].concat(FEATURES.map(function(g){
+    return box([el('b', {textContent:g[0]})].concat(g[1].map(function(f){ return sw(f[0]) })));
+  }));
+}
+
+/* ابزارها و اتصال: یک بار ساخته می‌شوند */
+var conn = load(CONN) || {};
+function fileText(){ return 'window.MENU = ' + JSON.stringify(data, null, 1) + ';\n' }
 function parse(text){
-  var m=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
-  if(!Array.isArray(m.categories))throw new Error('bad');
+  var m = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+  if(!Array.isArray(m.categories)) throw new Error('bad');
   return m;
 }
-function b64(s){var b=new TextEncoder().encode(s),o='';for(var i=0;i<b.length;i+=32768)o+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(o)}
+function toolsTab(){
+  var pct = el('input', {dir:'ltr'});
+  var url = el('input', {dir:'ltr', value:location.protocol.indexOf('http') === 0 ? location.origin + PATH : ''});
+  var table = el('input', {dir:'ltr', inputMode:'numeric'}), qr = el('div', {id:'qr', style:'text-align:center'});
+  return [
+    box([el('b', {textContent:'تغییر گروهی قیمت‌ها'}), el('label', {textContent:'درصد (مثلاً 10 برای گرانی، -10 برای تخفیف)'}), pct,
+      box([btn('اعمال روی همه‌ی قیمت‌ها', function(){
+        var v = toLatin(pct.value).trim(), p = Number(v);
+        if(!v || !isFinite(p) || p <= -100){ alert('یک درصد درست وارد کنید.'); return }
+        if(!confirm('همه‌ی قیمت‌ها ' + v + ' درصد تغییر کنند؟ (گرد به هزار)')) return;
+        function up(o, k){ if(o[k]) o[k] = Math.round(o[k]*(1+p/100)/1000)*1000 }
+        data.categories.forEach(function(c){ c.items.forEach(function(it){ up(it,'price'); up(it,'oldPrice'); (it.sizes||[]).forEach(function(z){ up(z,'price') }) }) });
+        pct.value = ''; changed(); render();
+      })], 'row')]),
+    box([el('b', {textContent:'کد QR'}), el('label', {textContent:'آدرس منو'}), url, el('label', {textContent:'شماره‌ی میز (اختیاری؛ برای هر میز یک QR بسازید)'}), table,
+      box([btn('ساختن QR', function(){
+        var u = url.value.trim(), n = digits(table.value); if(!u) return;
+        if(n) u += (u.indexOf('?') < 0 ? '?' : '&') + 'table=' + n;
+        var q = qrcode(0,'M'); q.addData(u); q.make(); var s = q.createDataURL(10,40);
+        qr.textContent = ''; qr.appendChild(el('img', {src:s}));
+        qr.appendChild(el('div', {}, [el('a', {href:s, download:'menu-qr' + (n ? '-' + n : '') + '.gif', className:'btn', textContent:'دانلود QR'})]));
+      })], 'row'), qr]),
+    box([el('b', {textContent:'پشتیبان‌گیری'}), box([
+      btn('دانلود فایل menu.js', function(){ var a = el('a', {href:URL.createObjectURL(new Blob([fileText()], {type:'text/javascript'})), download:'menu.js'}); document.body.appendChild(a); a.click(); a.remove() }),
+      fileButton('باز کردن فایل پشتیبان', '.js', false, function(f){ f[0].text().then(function(t){ data = parse(t); normalize(); changed(); render() }).catch(function(){ alert('این فایل منو نیست.') }) }),
+      btn('لغو تغییرات منتشرنشده', function(){ if(confirm('تغییرات منتشرنشده پاک شود؟')){ save(DRAFT,null); location.reload() } }, 'del')], 'row'),
+      help('عکس‌ها و ویدیوهای منتشرشده داخل پوشه‌ی media در گیت‌هاب هستند و در این فایل نیستند.')])
+  ];
+}
+function netTab(){
+  var gh = /\.github\.io$/.test(location.hostname);
+  if(!conn.owner && gh) conn.owner = location.hostname.split('.')[0];
+  if(!conn.repo && gh) conn.repo = location.pathname.split('/').filter(function(p){ return p && !/\.html$/.test(p) })[0] || location.hostname;
+  function input(label, key, type){
+    var i = el('input', {value:conn[key]||'', dir:'ltr', type:type||'text', autocomplete:'off'});
+    i.oninput = function(){ conn[key] = i.value.trim() };
+    return el('div', {}, [el('label', {textContent:label}), i]);
+  }
+  return [box([el('b', {textContent:'اتصال به گیت‌هاب'}), input('نام کاربری گیت‌هاب','owner'), input('نام مخزن','repo'), input('توکن','token','password'),
+    help('توکن مثل رمز عبور است؛ به کسی ندهید. فقط روی همین مرورگر ذخیره می‌شود.'),
+    box([btn('ذخیره و بررسی اتصال', function(){ save(CONN, conn); baseSha = null; sync().then(function(){ show('food') }).catch(fail) }, 'main'),
+      btn('پاک کردن توکن', function(){ delete conn.token; save(CONN,null); baseSha = null; render(); status('توکن پاک شد.') }, 'del')], 'row')])];
+}
 
-function conn(){return {owner:$('owner').value.trim(),repo:$('repo').value.trim(),token:$('token').value.trim()}}
-function api(opts){
-  var c=conn();opts=opts||{};
-  return fetch('https://api.github.com/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+'/contents/menu.js',{
-    method:opts.method||'GET',cache:'no-store',body:opts.body,
-    headers:{Authorization:'Bearer '+c.token,Accept:opts.raw?'application/vnd.github.raw+json':'application/vnd.github+json'}
-  }).then(function(r){if(!r.ok){var e=new Error(r.status);e.status=r.status;throw e}return opts.raw?r.text():r.json()});
+var TABS = [['food','غذاها',foodTab],['events','پوستر و مناسبت',eventsTab],['head','هدر',headerTab],['look','ظاهر',lookTab],['about','اطلاعات',aboutTab],['features','امکانات',featuresTab],['tools','ابزارها',toolsTab],['net','اتصال',netTab]];
+var current = 'food';
+function render(){
+  var y = scrollY, page = $('pages');
+  var tab = TABS.filter(function(t){ return t[0] === current })[0];
+  var kids = tab[2]();
+  page.textContent = ''; kids.forEach(function(k){ if(k) page.appendChild(k) });
+  [].forEach.call($('tabs').children, function(b){ b.className = b.dataset.t === current ? 'on' : '' });
+  scrollTo(0, y); sendPreview();
+}
+function show(t){ current = t; document.body.classList.remove('show'); $('preview').textContent = 'پیش‌نمایش'; render(); scrollTo(0,0) }
+
+/* گیت‌هاب */
+function gh(path, method, body, raw){
+  return fetch('https://api.github.com/repos/' + encodeURIComponent(conn.owner) + '/' + encodeURIComponent(conn.repo) + path, {
+    method:method || 'GET', cache:'no-store', body:body ? JSON.stringify(body) : undefined,
+    headers:{Authorization:'Bearer ' + conn.token, Accept:raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json'}
+  }).then(function(r){ if(!r.ok){ var e = new Error(r.status); e.status = r.status; throw e } return raw ? r.text() : r.json() });
 }
 function explain(e){
-  if(e.status===401)return 'توکن اشتباه یا منقضی است.';
-  if(e.status===403)return 'توکن اجازه‌ی نوشتن ندارد (Contents: Read and write).';
-  if(e.status===404)return 'مخزن یا فایل menu.js پیدا نشد؛ نام کاربری، نام مخزن و دسترسی توکن را بررسی کنید.';
-  if(e.status===409||e.status===422)return 'فایل از جای دیگری تغییر کرده است.';
+  if(e.status === 401) return 'توکن اشتباه یا منقضی است.';
+  if(e.status === 403) return 'توکن اجازه‌ی نوشتن ندارد (Contents: Read and write) یا گیت‌هاب موقتاً محدود کرده است.';
+  if(e.status === 404) return 'مخزن یا menu.js پیدا نشد؛ نام کاربری، نام مخزن و دسترسی توکن را بررسی کنید.';
+  if(e.status === 409 || e.status === 422) return 'گیت‌هاب تغییر را نپذیرفت؛ دوباره «انتشار» را بزنید.';
+  if(e.status) return 'خطای گیت‌هاب: ' + e.status;
   return 'ارتباط با گیت‌هاب برقرار نشد. اینترنت یا فیلترشکن را بررسی کنید.';
 }
+function fail(e){ status(explain(e)) }
+async function head(){
+  var branch = (await gh('')).default_branch, ref = await gh('/git/ref/heads/' + branch);
+  return {branch:branch, sha:ref.object.sha};
+}
 // آخرین نسخه‌ی منتشرشده را مستقیم از گیت‌هاب می‌گیرد
-function sync(){
+async function sync(){
   status('در حال دریافت آخرین نسخه…');
-  return api().then(function(meta){
-    return api({raw:true}).then(function(text){
-      var draft=load(DRAFT);
-      if(draft&&draft.sha&&draft.sha!==meta.sha&&!confirm('منو از دستگاه دیگری تغییر کرده. تغییرات منتشرنشده‌ی این دستگاه نگه داشته شود؟ (اگر منتشر کنید جای نسخه‌ی جدید را می‌گیرد)')){draft=null;save(DRAFT,null)}
-      baseSha=meta.sha;
-      if(draft){data=draft.data;changed()}else{data=parse(text);dirty=false;status('متصل است. آخرین نسخه بارگذاری شد.')}
-      render();
-    });
-  });
+  var h = await head(), path = '/contents/menu.js?ref=' + h.sha;
+  var meta = await gh(path), text = await gh(path, 'GET', null, true);
+  var draft = load(DRAFT);
+  if(draft && draft.sha && draft.sha !== meta.sha && !confirm('منو از دستگاه دیگری تغییر کرده. تغییرات منتشرنشده‌ی این دستگاه نگه داشته شود؟ (اگر منتشر کنید جای نسخه‌ی جدید را می‌گیرد)')){ draft = null; save(DRAFT,null) }
+  baseSha = meta.sha;
+  data = draft ? draft.data : parse(text); normalize();
+  if(draft) changed(); else status('متصل است. آخرین نسخه بارگذاری شد.');
+  render();
+}
+function base64(blob){ return new Promise(function(ok){ var r = new FileReader(); r.onload = function(){ ok(r.result.split(',')[1]) }; r.readAsDataURL(blob) }) }
+// عکس‌های قدیمیِ داخل menu.js را به فایل جدا تبدیل می‌کند
+async function migrate(){
+  var old = []; walk(data, function(o,k,v){ if(v.indexOf('data:') === 0) old.push([o,k,v]) });
+  for(var x of old){
+    var blob = await (await fetch(x[2])).blob(), path = newPath(blob.type === 'image/png' ? 'png' : blob.type === 'image/gif' ? 'gif' : 'jpg');
+    await keep(path, blob); x[0][x[1]] = path;
+  }
+  if(old.length) changed();
+}
+async function doPublish(){
+  status('در حال انتشار…');
+  await migrate();
+  var h = await head(), commit = await gh('/git/commits/' + h.sha), tree = await gh('/git/trees/' + commit.tree.sha + '?recursive=1');
+  var files = {}; tree.tree.forEach(function(f){ files[f.path] = f.sha });
+  if(files['menu.js'] !== baseSha){ await sync(); status('منو از جای دیگری تغییر کرده بود؛ بررسی کنید و دوباره منتشر کنید.'); return }
+  var need = refs().filter(function(p){ return !files[p] }), missing = need.filter(function(p){ return !blobs[p] });
+  if(missing.length){
+    if(!confirm(missing.length + ' فایل عکس/ویدیو روی این دستگاه پیدا نشد. بدون آن‌ها منتشر شود؟')){ status('منتشر نشد.'); return }
+    walk(data, function(o,k,v){ if(missing.indexOf(v) >= 0) o[k] = '' });
+    data.categories.forEach(function(c){ c.items.forEach(function(it){ if(it.images) it.images = it.images.filter(Boolean) }) });
+    need = need.filter(function(p){ return blobs[p] });
+  }
+  var sent = fileText(), entries = [];
+  for(var i = 0; i < need.length; i++){
+    status('آپلود فایل ' + (i+1).toLocaleString('fa-IR') + ' از ' + need.length.toLocaleString('fa-IR') + '…');
+    var b = await gh('/git/blobs', 'POST', {content: await base64(blobs[need[i]]), encoding:'base64'});
+    entries.push({path:need[i], mode:'100644', type:'blob', sha:b.sha});
+  }
+  var menu = await gh('/git/blobs', 'POST', {content:sent, encoding:'utf-8'});
+  entries.push({path:'menu.js', mode:'100644', type:'blob', sha:menu.sha});
+  var newTree = await gh('/git/trees', 'POST', {base_tree:commit.tree.sha, tree:entries});
+  var newCommit = await gh('/git/commits', 'POST', {message:'update menu', tree:newTree.sha, parents:[h.sha]});
+  await gh('/git/refs/heads/' + h.branch, 'PATCH', {sha:newCommit.sha});
+  baseSha = menu.sha;
+  if(sent === fileText()){ save(DRAFT,null); status('منتشر شد ✅ تا چند دقیقه‌ی دیگر مشتری‌ها می‌بینند.') } else changed();
 }
 
-$('publish').onclick=function(){
-  var c=conn();
-  if(!c.owner||!c.repo||!c.token){$('tabs').lastElementChild.click();$('conn').open=true;scrollTo(0,0);alert('اول بخش «اتصال به گیت‌هاب» را پر کنید.');return}
-  if(busy)return;
-  if(!baseSha){sync().catch(function(e){status(explain(e))});alert('اول اتصال بررسی شد؛ منو را نگاه کنید و دوباره «انتشار» را بزنید.');return}
-  busy=true;$('publish').disabled=true;status('در حال انتشار…');
-  var sent=fileText();
-  api({method:'PUT',body:JSON.stringify({message:'update menu',content:b64(sent),sha:baseSha})}).then(function(r){
-    baseSha=r.content.sha;
-    if(sent===fileText()){dirty=false;save(DRAFT,null);status('منتشر شد ✅ تا یکی دو دقیقه‌ی دیگر مشتری‌ها می‌بینند.')}else changed();
-  }).catch(function(e){
-    status(explain(e));
-    if(e.status===409||e.status===422){sync().catch(function(x){status(explain(x))})}
-  }).then(function(){busy=false;$('publish').disabled=false});
+$('publish').onclick = async function(){
+  if(!conn.owner || !conn.repo || !conn.token){ show('net'); alert('اول «اتصال به گیت‌هاب» را پر کنید.'); return }
+  if(busy) return;
+  busy = true; $('publish').disabled = true;
+  // در طول انتشار فرم قفل است تا تغییری از قلم نیفتد
+  $('pages').inert = true;
+  try{
+    if(!baseSha){ await sync(); alert('اتصال بررسی شد؛ منو را نگاه کنید و دوباره «انتشار» را بزنید.') }
+    else await doPublish();
+  }catch(e){ fail(e) }
+  busy = false; $('publish').disabled = false; $('pages').inert = false;
 };
-$('connect').onclick=function(){
-  save(CONN,conn());baseSha=null;
-  sync().then(function(){$('conn').open=false}).catch(function(e){status(explain(e))});
+$('preview').onclick = function(){
+  var on = document.body.classList.toggle('show');
+  this.textContent = on ? 'بازگشت به ویرایش' : 'پیش‌نمایش'; sendPreview();
 };
-$('forget').onclick=function(){$('token').value='';save(CONN,null);baseSha=null;status('توکن پاک شد.')};
-$('addCat').onclick=function(){opened[data.categories.length]=true;data.categories.push({name:'دسته‌ی جدید',items:[]});changed();render()};
-$('download').onclick=function(){
-  var a=el('a',{href:URL.createObjectURL(new Blob([fileText()],{type:'text/javascript'})),download:'menu.js'});
-  document.body.appendChild(a);a.click();a.remove();
-};
-$('import').onchange=function(){
-  var f=this.files[0];if(!f)return;
-  f.text().then(function(t){data=parse(t);changed();render()}).catch(function(){alert('این فایل منو نیست.')});
-  this.value='';
-};
-$('discard').onclick=function(){if(confirm('تغییرات منتشرنشده پاک شود؟')){save(DRAFT,null);location.reload()}};
-$('preview').onclick=function(){
-  var on=document.body.classList.toggle('show');
-  this.textContent=on?'بازگشت به ویرایش':'پیش‌نمایش';sendPreview();
-};
-$('bulk').onclick=function(){
-  var v=$('pct').value.replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).trim(),p=Number(v);
-  if(!v||!isFinite(p)||p<=-100){alert('یک درصد درست وارد کنید.');return}
-  if(!confirm('همه‌ی قیمت‌ها '+v+' درصد تغییر کنند؟ (گرد به هزار)'))return;
-  data.categories.forEach(function(c){c.items.forEach(function(it){
-    ['price','oldPrice'].forEach(function(k){if(it[k])it[k]=Math.round(it[k]*(1+p/100)/1000)*1000});
-  })});
-  $('pct').value='';changed();render();
-};
-[].forEach.call($('tabs').children,function(b){b.onclick=function(){
-  [].forEach.call($('tabs').children,function(x){x.classList.toggle('on',x===b)});
-  [].forEach.call(document.querySelectorAll('.tab'),function(x){x.classList.toggle('on',x.id==='t-'+b.dataset.t)});
-  document.body.classList.remove('show');$('preview').textContent='پیش‌نمایش';
-}});
-$('makeQr').onclick=function(){
-  var u=$('url').value.trim();if(!u)return;
-  var q=qrcode(0,'M');q.addData(u);q.make();
-  var src=q.createDataURL(10,40);
-  $('qr').textContent='';
-  $('qr').appendChild(el('img',{src:src}));
-  $('qr').appendChild(el('div',{},[el('a',{href:src,download:'menu-qr.gif',className:'btn',textContent:'دانلود QR'})]));
-};
+TABS.forEach(function(t){ var b = btn(t[1], function(){ show(t[0]) }); b.dataset.t = t[0]; $('tabs').appendChild(b) });
 
-(function(){
-  var saved=load(CONN)||{}, host=location.hostname, gh=/\.github\.io$/.test(host);
-  $('owner').value=saved.owner||(gh?host.split('.')[0]:'');
-  $('repo').value=saved.repo||(gh?(location.pathname.split('/').filter(Boolean).filter(function(p){return !/\.html$/.test(p)})[0]||host):'');
-  $('token').value=saved.token||'';
-  $('url').value=location.protocol.indexOf('http')===0?location.origin+PATH:'';
-  var draft=load(DRAFT);
-  if(draft){data=draft.data;baseSha=draft.sha;dirty=true;status('تغییرات منتشرنشده دارید')}
+(async function(){
+  var draft = load(DRAFT);
+  if(draft){ data = draft.data; baseSha = draft.sha; status('تغییرات منتشرنشده دارید') }
+  normalize();
+  await restore();
+  if(!conn.token) current = 'net';
   render();
-  if(saved.token)sync().catch(function(e){status(explain(e))});
-  else $('tabs').lastElementChild.click();
+  try{ if(conn.token) await sync() }catch(e){ fail(e) }
+  // فایل‌های بی‌استفاده‌ی ذخیره‌شده روی دستگاه پاک می‌شوند
+  var used = refs();
+  Object.keys(blobs).forEach(function(p){ if(used.indexOf(p) < 0){ delete blobs[p]; idb('readwrite', function(s){ s.delete(KEY + p) }) } });
 })();
 </script>
 </body>
