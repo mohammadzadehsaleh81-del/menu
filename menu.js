@@ -81,11 +81,11 @@ window.MENU = {
   "card": "#2c2b2b",
   "ink": "#f3efe6",
   "mute": "#a8a196",
-  "headerBg": "#c0870c",
+  "headerBg": "#c3c610",
   "headerText": "",
   "shade": 68,
   "fontSize": 16,
-  "headerSize": "l",
+  "headerSize": "m",
   "align": "center",
   "hideName": false,
   "cardStyle": "border",
@@ -108,7 +108,8 @@ window.MENU = {
   "lang2": false,
   "anim": true,
   "share": false,
-  "map": true
+  "map": true,
+  "notice": false
  },
  "slides": [
   {
