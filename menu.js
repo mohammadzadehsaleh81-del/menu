@@ -87,7 +87,9 @@ window.MENU = {
   "fontSize": 16,
   "headerSize": "l",
   "align": "center",
-  "hideName": false
+  "hideName": false,
+  "cardStyle": "border",
+  "alignItem": "center"
  },
  "logo": "media/my47vaam2rd7p.png",
  "banner": "media/my47vabc6dvnt.jpg",
@@ -102,11 +104,15 @@ window.MENU = {
   "popup": false,
   "effect": false,
   "splash": true,
-  "slider": true
+  "slider": true,
+  "lang2": false,
+  "anim": true,
+  "share": false,
+  "map": true
  },
  "slides": [
   {
-   "on": true,
+   "on": false,
    "title": "تخفیف ویژه 🎉",
    "text": "همین هفته؛ جزئیات را بپرسید.",
    "bg": "#c2571a"
@@ -115,7 +121,8 @@ window.MENU = {
    "on": true,
    "title": "نوروزتان پیروز 🌱",
    "text": "سالی پر از سلامتی و شادی برایتان آرزو می‌کنیم.",
-   "bg": "#2f6b4f"
+   "bg": "#2f6b4f",
+   "media": "media/my48frplctxmp.jpg"
   }
  ],
  "slider": {},
