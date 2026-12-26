@@ -100,7 +100,7 @@ window.MENU = {
   "marquee": false,
   "openStatus": false,
   "popup": false,
-  "effect": true,
+  "effect": false,
   "splash": true,
   "slider": true
  },
@@ -121,7 +121,7 @@ window.MENU = {
  "slider": {},
  "popup": {},
  "effect": {
-  "emoji": "❄️"
+  "emoji": "🍂"
  },
  "wifi": {},
  "open": {}
